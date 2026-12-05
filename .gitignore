@@ -6,7 +6,8 @@ venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-/常规实验/复现输出/
+/labs/*/rerun/
+/labs/lab03/data/
 
 # Frontend packages and temporary build output
 node_modules/
