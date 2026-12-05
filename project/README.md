@@ -1,44 +1,53 @@
-# 雨线 · 卓越楼
+# 雨线·卓越楼
 
-三份 Blender 公开副本均清除了文件浏览器保存的本机文档目录。
+## 下载建筑与巡检车互动试玩版
 
-本项目以校园影像为参考，用 Blender 建模、用 Three.js 渲染内蒙古大学玉泉校区东院卓越楼。室内平面、家具、部分道路细节和植被布置含创作推定。本目录选自作品第四轮互动候选（本地源码提交 `5a12ebd`），供查看建筑、材质和巡检车实现。第四轮作品的外观与互动另见两张原始实机图。
+[下载 Windows 试玩版（EXE）](https://github.com/tamifuture/deep-learning/releases/download/campus-tour-v1/Rainline-Zhuoyue-Campus-Tour.exe) · [发行说明](https://github.com/tamifuture/deep-learning/releases/tag/campus-tour-v1) · [本版完整源码](https://github.com/tamifuture/deep-learning/tree/campus-tour-v1/project)
 
-[观看或下载原版 V4 制作讲解（MP4，1 分 43 秒）](https://github.com/tamifuture/deep-learning/releases/download/coursework-2026/rainline-zhuoyue-demo-v4.mp4) · [查看发行页](https://github.com/tamifuture/deep-learning/releases/tag/coursework-2026)
+1. 在 Windows 上双击下载的 `Rainline-Zhuoyue-Campus-Tour.exe`。启动器会在默认浏览器打开本机试玩页面。若页面没有自动打开，可复制启动器显示的本机地址到 Edge 或 Chrome。浏览器需支持 WebGL 2。
+2. 在“参观起点”选择 **南广场 · 巡检车** 或 **西附走廊 · 讲授教室**。进入后用 **WASD** 移动，鼠标环视，也可以用 **← / →** 转向。在巡检车旁按 **E** 可让它停下检查，再按一次恢复巡逻。在门旁按 **E** 可开关房门。按 **Esc** 暂停。
+3. 游玩时保持启动器窗口打开，体验结束后关闭启动器。场景和模型已随 EXE 打包，试玩无需安装 Node.js。
 
-## 查看作品
+![互动试玩实机画面：南广场上的两辆巡检车与卓越楼入口](screenshots/campus-tour-plaza.png)
 
-| 材料 | 查看方式 |
+## 建筑和巡检车
+
+项目参考内蒙古大学玉泉校区东院卓越楼的校园影像，用 Blender 和 Three.js 重建楼体、风洞、门廊和室内空间。室内平面、家具和部分道路细节采用创作推定。巡检车沿广场路线行驶，到检查点停靠，行进方向被占用时让行。
+
+| 材料 | 内容 |
 | --- | --- |
-| [卓越楼建筑母档](assets/blender/zhuoyue-white.blend) | 用 Blender 打开。七个集合分别表示主楼与中央风洞、东西附楼、南门廊台阶、立面圆饰、屋顶和道路侧门廊台阶。使用 Blender 5.2.4 读取该文件时，场景共 53 个对象、115,746 个多边形。 |
-| [R–24 展示模型](assets/blender/forge-viewmodel.blend) 和 [运行用 GLB](web/public/models/forge/viewmodel.glb) | 前者可在 Blender 编辑，后者可在 Blender 用“文件 → 导入 → glTF 2.0”打开，观察游戏道具的几何、材质与贴图。该模型的 99 个对象和 12 张内嵌贴图均已复核。 |
-| [第四轮南广场](screenshots/01-boss-612-720.png) 和 [西附走廊](screenshots/02-west-xf-corridor.png) | 原版第四轮互动候选的实机截图。 |
-| [步行测试场](web/yard.html) 和 [测试建筑 GLB](web/public/models/neutral-building.glb) | 这是工程自带的 18 × 18 米校准场景，用于检查模型加载、单位、地面与移动。可用下面的命令打开。 |
+| [可编辑建筑母档](assets/blender/zhuoyue-white.blend) | 七个集合组织主楼、附楼、门廊、屋顶等建筑构件，可用 Blender 打开。 |
+| [建筑](web/src/campus/building.ts)、[室内](web/src/campus/interior.ts)与[场地](web/src/campus/site.ts) | 浏览器中使用的几何、空间布局和通行条件。 |
+| [巡检车行为](web/src/campus/service-robots.ts) | 路线、停靠、让行与每帧的状态更新。 |
+| [Windows 启动器与打包脚本](release/) | 将网页及其资源嵌入 EXE，启动时在本机提供试玩页面。 |
 
-## 阅读代码
+## 从源码运行与打包
 
-- [建筑生成](web/src/campus/building.ts)定义楼层高度、建筑构件与分批实例化。[室内](web/src/campus/interior.ts)和[场地](web/src/campus/site.ts)负责房间、环境和布局。
-- [外墙材质](web/src/campus/exterior-finishes.ts)、[天气](web/src/campus/weather.ts)与[后期渲染](web/src/campus/cinema.ts)展示雨后外立面、道路、光照和画面合成。公开目录保留这些模块的依赖和运行贴图。
-- [巡检车](web/src/campus/service-robots.ts)实现规则驱动的巡逻、停靠检查、让行、停机及恢复。其 `update` 根据调用方传入的时间步推进状态。巡检车使用的 [NeutralTarget 类型](web/src/forge/battle.ts)仅摘录原接口签名；完整作品中与玩家互动的其他模块未纳入本资料集。
-- [美术处理脚本](web/scripts/)记录素材加工过程。重新加工需要准备相应的上游素材；本目录已附测试场构建和源码阅读所需的运行资源。
+可以下载[此发行标签的源码 ZIP](https://github.com/tamifuture/deep-learning/archive/refs/tags/campus-tour-v1.zip)。解压后进入 `project` 目录。使用 Node.js 24 和 pnpm 11.25.0，运行以下命令。
 
-## 运行步行测试场与测试
-
-使用 Node.js 24 和 pnpm 11.25.0，在本目录执行下列命令。
-
-```sh
+```powershell
 pnpm --dir web install --frozen-lockfile
 pnpm --dir web dev
 ```
 
-浏览器打开 `/yard.html` 后，点击“开始漫游”，用 WASD 移动、鼠标环视。要验证这份资料集，运行以下命令。
+打开终端显示的本机地址即可进入校园。原项目的独立步行校准场也保留在 `/yard.html`。运行自动化测试与网页构建可使用以下命令。
 
-```sh
+```powershell
 pnpm --dir web test
 pnpm --dir web build
 ```
 
-本资料集保留 34 项建筑、场地、室内、移动和渲染测试。完整原工程的 110 项单元测试另含游戏交互等范围。这里的生产构建生成步行测试场，输出入口为 `web/dist/yard.html`。
+在 Windows PowerShell 中运行下列脚本，可以从当前源码重新构建网页并生成独立的启动程序。
+
+```powershell
+.\release\build-player.ps1
+```
+
+生成文件位于 `release/out/Rainline-Zhuoyue-Campus-Tour.exe`。
+
+## 早期作品画面与讲解
+
+[原版 V4 制作讲解（MP4）](https://github.com/tamifuture/deep-learning/releases/download/coursework-2026/rainline-zhuoyue-demo-v4.mp4) 记录了建筑、材质和光照的制作。早期互动原型还保留了[南广场](screenshots/01-boss-612-720.png)和[西附走廊](screenshots/02-west-xf-corridor.png)两张实机图，以及 [R–24 道具母档](assets/blender/forge-viewmodel.blend)。
 
 ## 素材与署名
 

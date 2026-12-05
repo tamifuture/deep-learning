@@ -2,9 +2,9 @@
 
 ## 期末作品《雨线·卓越楼》
 
-项目以 Blender 和 Three.js 重建卓越楼的建筑、材质和雨后场景。第四轮互动候选的画面见原始截图。仓库收录可编辑建筑母档、建模与渲染源码、巡检车行为和独立可运行的步行测试场。
+下载 Windows 试玩版，双击启动，在浏览器中探索卓越楼。可以从广场进入楼内，开关房门，也可以在巡检车旁与它互动。试玩时请保持启动器窗口打开。
 
-[查看工程与运行说明](project/) · [打开建筑母档](project/assets/blender/zhuoyue-white.blend) · [浏览实机截图](project/screenshots/) · [下载 V4 实景讲解视频](https://github.com/tamifuture/deep-learning/releases/download/coursework-2026/rainline-zhuoyue-demo-v4.mp4)
+[下载 Windows 互动试玩版（EXE）](https://github.com/tamifuture/deep-learning/releases/download/campus-tour-v1/Rainline-Zhuoyue-Campus-Tour.exe) · [查看本版完整源码与构建说明](https://github.com/tamifuture/deep-learning/tree/campus-tour-v1/project) · [观看 V4 实景讲解](https://github.com/tamifuture/deep-learning/releases/download/coursework-2026/rainline-zhuoyue-demo-v4.mp4)
 
 ## 四次课程实验
 

@@ -1,18 +1,15 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { MAX_STEP_HEIGHT, WALKER_RADIUS, type WalkSurface } from '../movement.ts'
-import type { NeutralTarget } from '../forge/battle.ts'
 
 type Stop = readonly [x: number, z: number, inspect?: number]
-type Activity = 'patrol' | 'inspect' | 'yield' | 'disabled'
+type Activity = 'patrol' | 'inspect' | 'yield'
 type Robot = {
   id: string
   root: THREE.Group
   pod: THREE.Group
   wheels: THREE.Group[]
   status: THREE.MeshStandardMaterial
-  smoke: THREE.Group
-  smokeMaterial: THREE.MeshBasicMaterial
   route: readonly Stop[]
   next: number
   ground: number
@@ -20,15 +17,7 @@ type Robot = {
   phase: number
   speed: number
   activity: Activity
-  hp: number
-  maxHp: number
-  flash: number
-  down: boolean
-  revive: number
-  wreckTime: number
-  wreck: THREE.Vector2
-  downAt: number
-  revivedAt: number
+  paused: boolean
 }
 
 // Short, separate loops on the entrance forecourt, clear of the stairs, tree beds and curb.
@@ -42,30 +31,14 @@ const BODY_RADIUS = .88
 const WALK_CLEARANCE = BODY_RADIUS + WALKER_RADIUS
 const FLOOR_TOLERANCE = .55
 const PAVER_LIFT = .018 // The forecourt's visual surface sits just above its movement datum.
-const AIM_Y = .69
 const AXLE_HALF_TRACK = .48
 const TIRE_RADIUS = .235
-const MAX_HP = 54
-const REVIVE_SECONDS = 5
-const UP = new THREE.Vector3(0, 1, 0)
 const STATUS = {
   patrol: new THREE.Color(0x59d7a7),
   inspect: new THREE.Color(0xffc67b),
   yield: new THREE.Color(0xdf8b48),
   disabled: new THREE.Color(0x7d2d24),
 }
-
-// Local-space solid volumes, in metres. Keep the gap beneath the chassis and
-// the air above the lid open rather than using the larger walking clearance.
-const occluders = [
-  new THREE.Box3(new THREE.Vector3(-.48, .25, -.657), new THREE.Vector3(.48, .47, .657)),
-  new THREE.Box3(new THREE.Vector3(-.47, .445, -.578), new THREE.Vector3(.47, .977, .578)),
-  new THREE.Box3(new THREE.Vector3(-.137, .977, -.132), new THREE.Vector3(.297, 1.26, .302)),
-  ...[-1, 1].flatMap(side => [-.40, .40].map(z => new THREE.Box3(
-    new THREE.Vector3(side * AXLE_HALF_TRACK - .091, 0, z - TIRE_RADIUS),
-    new THREE.Vector3(side * AXLE_HALF_TRACK + .091, TIRE_RADIUS * 2, z + TIRE_RADIUS),
-  ))),
-]
 
 function texture(size: number, pixel: (x: number, y: number) => readonly [number, number, number, number], srgb = false) {
   const bytes = new Uint8Array(size * size * 4)
@@ -215,21 +188,8 @@ function buildRobot(kit: Kit, index: number, ground: number): Robot {
   part(kit.cap, kit.ivory, 0, .226, 0, pod)
   part(kit.diode, status, 0, .14, .214, pod)
 
-  // A compact low-poly plume marks a stopped cart without adding another draw call per puff.
-  const smokeMaterial = new THREE.MeshBasicMaterial({ color: 0x1d211e, transparent: true, opacity: 0, depthWrite: false })
-  const smoke = new THREE.Group()
-  for (let i = 0; i < 5; i++) {
-    const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(.11 + i * .05, 0), smokeMaterial)
-    puff.position.set((i % 2 ? -1 : 1) * i * .12, i * .10, (i % 2 ? 1 : -1) * i * .09)
-    smoke.add(puff)
-  }
-  smoke.position.set(0, .98, 0)
-  smoke.visible = false
-  root.add(smoke)
-
-  return { id, root, pod, wheels, status, smoke, smokeMaterial, route, ground, next: 1, wait: 0, phase: index * 1.8,
-    speed: [.89, .79, .84][index], activity: 'patrol', hp: MAX_HP, maxHp: MAX_HP, flash: 0,
-    down: false, revive: 0, wreckTime: 0, wreck: new THREE.Vector2(x, z), downAt: 0, revivedAt: 0 }
+  return { id, root, pod, wheels, status, route, ground, next: 1, wait: route[0][2] ?? 0,
+    phase: index * 1.8, speed: [.89, .79, .84][index], activity: 'patrol', paused: false }
 }
 
 // Only yield to something ahead of travel, so a cart can move away from
@@ -242,14 +202,8 @@ function inTravelLane(x: number, z: number, dx: number, dz: number, distance: nu
   return (vx - dx * t) ** 2 + (vz - dz * t) ** 2 < radius ** 2
 }
 
-export class ServiceRobots implements NeutralTarget {
+export class ServiceRobots {
   private readonly robots: Robot[]
-  private readonly ray = new THREE.Ray()
-  private readonly rayOrigin = new THREE.Vector3()
-  private readonly rayDirection = new THREE.Vector3()
-  private readonly hitPoint = new THREE.Vector3()
-  private readonly player = new THREE.Vector3()
-  private clock = 0
   private readonly surface: WalkSurface
 
   constructor(scene: THREE.Scene, surface: WalkSurface) {
@@ -329,99 +283,41 @@ export class ServiceRobots implements NeutralTarget {
     }
   }
 
-  private updateWreck(bot: Robot, dt: number) {
-    bot.wreckTime += dt
-    const settle = Math.min(1, bot.wreckTime / .45)
-    bot.root.rotation.z = .18 * settle
-    bot.root.position.y = bot.ground + PAVER_LIFT - .05 * settle
-    bot.pod.rotation.y = THREE.MathUtils.damp(bot.pod.rotation.y, .85, 4, dt)
-    bot.status.emissive.setHex(0x7d2d24)
-    bot.status.emissiveIntensity = .2 + .05 * Math.sin(bot.phase * 4)
-    bot.smoke.visible = true
-    bot.smokeMaterial.opacity = .62 * Math.max(0, 1 - bot.wreckTime / REVIVE_SECONDS)
-    bot.smoke.position.y = .98 + Math.min(.7, bot.wreckTime * .16)
-    bot.smoke.rotation.y += dt * .5
-  }
-
-  // Revive on the first clear ring point that respects ground, solids, the player and other carts.
-  private revive(bot: Robot): boolean {
-    const phase = bot.wreck.x * .37 + bot.wreck.y * .19
-    for (const radius of [1.25, 1.9, 2.55, 3.2]) {
-      for (let i = 0; i < 12; i++) {
-        const angle = phase + i * Math.PI / 6
-        const x = bot.wreck.x + Math.cos(angle) * radius
-        const z = bot.wreck.y + Math.sin(angle) * radius
-        const ground = this.clearGround(x, z, bot.ground)
-        if (ground === undefined) continue
-        if (Math.hypot(this.player.x - x, this.player.z - z) < WALK_CLEARANCE + .45) continue
-        if (this.robots.some(other => other !== bot &&
-          Math.hypot(other.root.position.x - x, other.root.position.z - z) < 2 * BODY_RADIUS + .3)) continue
-        bot.root.position.set(x, ground + PAVER_LIFT, z)
-        bot.ground = ground
-        bot.hp = bot.maxHp
-        bot.down = false
-        bot.revive = 0
-        bot.wreckTime = 0
-        bot.wait = 0
-        bot.activity = 'patrol'
-        bot.root.rotation.z = 0
-        bot.smoke.visible = false
-        bot.smokeMaterial.opacity = 0
-        bot.revivedAt = this.clock
-        return true
+  nearestForInspection(visitor: THREE.Vector3) {
+    let nearest: { id: string; distance: number; paused: boolean } | undefined
+    for (const bot of this.robots) {
+      if (Math.abs(visitor.y - bot.ground - 1.5) > 1.25) continue
+      const distance = Math.hypot(visitor.x - bot.root.position.x, visitor.z - bot.root.position.z)
+      if (distance <= 3.25 && (!nearest || distance < nearest.distance)) {
+        nearest = {id: bot.id, distance, paused: bot.paused}
       }
     }
-    return false
+    return nearest
+  }
+
+  toggleInspection(visitor: THREE.Vector3) {
+    const nearby = this.nearestForInspection(visitor)
+    if (!nearby) return
+    const bot = this.robots.find(candidate => candidate.id === nearby.id)!
+    bot.paused = !bot.paused
+    return {id: bot.id, paused: bot.paused}
   }
 
   update(dt: number, player: THREE.Vector3, playerFloor: number) {
     if (!Number.isFinite(dt) || dt <= 0) return
     const elapsed = Math.min(dt, .20)
-    this.clock += dt
-    this.player.copy(player)
     const steps = Math.ceil(elapsed / .05)
     for (const bot of this.robots) {
-      bot.flash = Math.max(0, bot.flash - elapsed)
-      if (bot.down) {
-        bot.revive = Math.max(0, bot.revive - dt)
-        this.updateWreck(bot, elapsed)
-        if (bot.revive === 0) this.revive(bot)
-        continue
+      if (!bot.paused) {
+        for (let i = 0; i < steps; i++) this.step(bot, elapsed / steps, player, playerFloor)
       }
-      for (let i = 0; i < steps; i++) this.step(bot, elapsed / steps, player, playerFloor)
       bot.phase += elapsed
-      const scan = bot.activity === 'inspect' ? .97 * Math.sin(bot.phase * 2.5) : bot.activity === 'yield' ? .24 : 0
+      const activity = bot.paused ? 'inspect' : bot.activity
+      const scan = activity === 'inspect' ? .97 * Math.sin(bot.phase * 2.5) : activity === 'yield' ? .24 : 0
       bot.pod.rotation.y = THREE.MathUtils.damp(bot.pod.rotation.y, scan, 5, elapsed)
-      if (bot.flash > 0) {
-        bot.status.emissive.setHex(0xffe3c2)
-        bot.status.emissiveIntensity = 5
-      } else {
-        bot.status.emissive.copy(STATUS[bot.activity])
-        bot.status.emissiveIntensity = bot.activity === 'yield' ? .56 + .24 * Math.sin(bot.phase * 6) : .6
-      }
+      bot.status.emissive.copy(STATUS[activity])
+      bot.status.emissiveIntensity = activity === 'yield' ? .56 + .24 * Math.sin(bot.phase * 6) : .6
     }
-  }
-
-  /** One shot applied to a specific cart; wrecks ignore further hits without resetting. */
-  hit(id: string, damage: number): boolean {
-    const bot = this.robots.find(candidate => candidate.id === id)
-    if (!bot || bot.down || bot.hp <= 0) return false
-    bot.hp = Math.max(0, bot.hp - damage)
-    bot.flash = .2
-    if (bot.hp > 0) return false
-    bot.down = true
-    bot.activity = 'disabled'
-    bot.revive = REVIVE_SECONDS
-    bot.wreckTime = 0
-    bot.wreck.set(bot.root.position.x, bot.root.position.z)
-    bot.downAt = this.clock
-    bot.smoke.visible = true
-    bot.smokeMaterial.opacity = .62
-    return true
-  }
-
-  clockNow() {
-    return this.clock
   }
 
   blocks(x: number, z: number, floor: number): boolean {
@@ -429,49 +325,10 @@ export class ServiceRobots implements NeutralTarget {
       (x - root.position.x) ** 2 + (z - root.position.z) ** 2 < WALK_CLEARANCE ** 2)
   }
 
-  /** Nearest cart or wreck surface for one player shot. */
-  hitTest(from: THREE.Vector3, dir: THREE.Vector3, max: number): { id: string; distance: number } | undefined {
-    const length = dir.length()
-    if (!(max > 0) || !Number.isFinite(length) || length === 0) return undefined
-    let nearest = max, id: string | undefined
-    for (const bot of this.robots) {
-      const yaw = -bot.root.rotation.y
-      this.rayOrigin.copy(from).sub(bot.root.position).applyAxisAngle(UP, yaw)
-      this.rayDirection.copy(dir).multiplyScalar(1 / length).applyAxisAngle(UP, yaw)
-      this.ray.set(this.rayOrigin, this.rayDirection)
-      for (const box of occluders) {
-        if (box.containsPoint(this.rayOrigin)) return { id: bot.id, distance: 0 }
-        if (this.ray.intersectBox(box, this.hitPoint)) {
-          const distance = this.hitPoint.distanceTo(this.rayOrigin)
-          if (distance < nearest) { nearest = distance; id = bot.id }
-        }
-      }
-    }
-    return id ? { id, distance: nearest } : undefined
-  }
-
-  /** Distance to the nearest solid cart surface, or max for an unobstructed segment. */
-  distanceToRay(from: THREE.Vector3, dir: THREE.Vector3, max: number): number {
-    const length = dir.length()
-    if (!(max > 0) || !Number.isFinite(length) || length === 0) return max
-    let nearest = max
-    for (const { root } of this.robots) {
-      const yaw = -root.rotation.y
-      this.rayOrigin.copy(from).sub(root.position).applyAxisAngle(UP, yaw)
-      this.rayDirection.copy(dir).multiplyScalar(1 / length).applyAxisAngle(UP, yaw)
-      this.ray.set(this.rayOrigin, this.rayDirection)
-      for (const box of occluders) {
-        if (box.containsPoint(this.rayOrigin)) return 0
-        if (this.ray.intersectBox(box, this.hitPoint)) nearest = Math.min(nearest, this.hitPoint.distanceTo(this.rayOrigin))
-      }
-    }
-    return nearest
-  }
-
-  snapshot(): { id: string; x: number; y: number; z: number; state: string; hp: number; maxHp: number; down: boolean; revive: number; downAt: number; revivedAt: number }[] {
-    return this.robots.map(({ id, root, activity, hp, maxHp, down, revive, downAt, revivedAt }) => {
-      const { x, y, z } = root.position
-      return { id, x, y: y + AIM_Y, z, state: activity, hp, maxHp, down, revive, downAt, revivedAt }
-    })
+  snapshot() {
+    return this.robots.map(({ id, root, activity, paused }) => ({
+      id, x: root.position.x, y: root.position.y, z: root.position.z,
+      state: paused ? 'held' : activity, paused,
+    }))
   }
 }

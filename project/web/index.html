@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN" data-campus-tour>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="application-name" content="Rainline Campus Tour"><meta name="theme-color" content="#102323">
+  <title>雨线 · 卓越楼 | 校园互动试玩</title><link rel="icon" href="data:,">
+</head>
+<body>
+  <main>
+    <canvas id="scene" aria-label="卓越楼校园三维漫游" tabindex="0"></canvas>
+    <div id="location" aria-live="off">南广场</div>
+    <section id="menu" aria-labelledby="title">
+      <div class="panel">
+        <p class="place">内蒙古大学 · 玉泉校区</p>
+        <h1 id="title">雨线<span>卓越楼</span></h1>
+        <p id="summary">在南广场观察巡检车，沿中央风洞步入教学楼，也可以从西附走廊直接参观讲授教室。</p>
+        <label for="tour-stop">参观起点</label>
+        <select id="tour-stop"><option value="plaza">南广场 · 巡检车</option><option value="lecture">西附走廊 · 讲授教室</option></select>
+        <button id="start-tour" disabled>正在载入校园…</button>
+        <p class="controls"><b>WASD</b> 移动　<b>鼠标</b> 环视　<b>Shift</b> 快走<br><b>E</b> 互动　<b>← →</b> 转向　<b>Esc</b> 暂停</p>
+        <p id="load-error" role="alert" hidden></p>
+        <a class="credits" href="./credits.txt" target="_blank" rel="noopener">素材与署名</a>
+      </div>
+    </section>
+    <div id="interaction" hidden></div><div id="feedback" role="status" aria-live="polite" hidden></div>
+    <button id="pause-tour" aria-label="暂停并选择参观起点" hidden>暂停 <small>Esc</small></button>
+  </main>
+  <script type="module" src="/src/campus/tour.ts"></script>
+</body></html>
