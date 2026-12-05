@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17372e" />
+    <title>步行测试场 · IMU Campus 3D</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>IMU Campus 3D</span></div>
+      <span class="section-name">技术验证</span>
+      <div class="mode"><i aria-hidden="true"></i><span id="status" role="status">正在加载</span></div>
+    </header>
+    <main id="viewport">
+      <canvas id="scene" tabindex="0" aria-label="第一人称步行测试场"></canvas>
+      <div class="scene-heading">
+        <h1>步行测试场</h1>
+        <p>18 × 18 m 场地<span> / </span>1 m 地面网格</p>
+      </div>
+      <div class="compass" aria-label="观察方向"><span class="compass-arrow" aria-hidden="true"></span><span id="bearing">N · 000°</span></div>
+      <div class="crosshair" aria-hidden="true"></div>
+      <section class="controls" aria-label="漫游控制">
+        <button type="button" id="start" disabled><span id="action">开始漫游</span><span class="button-icon" aria-hidden="true">↗</span></button>
+        <div class="instructions">
+          <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>移动</span></p>
+          <p id="look-help">鼠标或 ← → 转向，Esc 暂停</p>
+        </div>
+      </section>
+      <div class="position" aria-label="当前位置（米）"><span>位置 / m</span><b id="coords">X 0.00　Z 6.00</b></div>
+      <div id="error" role="alert" hidden></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

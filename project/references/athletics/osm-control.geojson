@@ -1,0 +1,505 @@
+{
+  "type": "FeatureCollection",
+  "source": "OpenStreetMap API 0.6; original way and node coordinates. Local XZ uses M003 registration to .1 model metre.",
+  "license": "© OpenStreetMap contributors, ODbL 1.0",
+  "copyright_url": "https://www.openstreetmap.org/copyright",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/1057853986",
+      "properties": {
+        "version": 2,
+        "timestamp": "2024-03-18T09:58:27Z",
+        "tags": {
+          "leisure": "pitch",
+          "sport": "soccer"
+        },
+        "local_xz": [
+          [
+            245.2,
+            -236.7
+          ],
+          [
+            243.2,
+            -228.7
+          ],
+          [
+            243,
+            -138.2
+          ],
+          [
+            245.2,
+            -127.8
+          ],
+          [
+            312.3,
+            -127.8
+          ],
+          [
+            314.3,
+            -134.8
+          ],
+          [
+            315,
+            -227.2
+          ],
+          [
+            313.1,
+            -236.7
+          ]
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              111.6805585,
+              40.7603459
+            ],
+            [
+              111.6805645,
+              40.7602718
+            ],
+            [
+              111.680884,
+              40.7594941
+            ],
+            [
+              111.6809457,
+              40.7594107
+            ],
+            [
+              111.6817042,
+              40.759592
+            ],
+            [
+              111.6817018,
+              40.7596582
+            ],
+            [
+              111.6813807,
+              40.7604534
+            ],
+            [
+              111.6813252,
+              40.7605302
+            ],
+            [
+              111.6805585,
+              40.7603459
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1330355913",
+      "properties": {
+        "version": 1,
+        "timestamp": "2024-11-03T08:12:28Z",
+        "tags": {
+          "building": "grandstand"
+        },
+        "local_xz": [
+          [
+            225.8,
+            -256.8
+          ],
+          [
+            216.6,
+            -256.8
+          ],
+          [
+            216.1,
+            -109.4
+          ],
+          [
+            225.3,
+            -109.3
+          ]
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              111.6802671,
+              40.7604657
+            ],
+            [
+              111.6801629,
+              40.7604412
+            ],
+            [
+              111.6806826,
+              40.7591736
+            ],
+            [
+              111.6807872,
+              40.7591982
+            ],
+            [
+              111.6802671,
+              40.7604657
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1330355914",
+      "properties": {
+        "version": 1,
+        "timestamp": "2024-11-03T08:12:28Z",
+        "tags": {
+          "building": "yes"
+        },
+        "local_xz": [
+          [
+            293,
+            -252
+          ],
+          [
+            293,
+            -244.9
+          ],
+          [
+            302,
+            -244.9
+          ],
+          [
+            301.9,
+            -252
+          ]
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              111.6810429,
+              40.7606066
+            ],
+            [
+              111.6810683,
+              40.7605459
+            ],
+            [
+              111.6811697,
+              40.7605703
+            ],
+            [
+              111.6811442,
+              40.760631
+            ],
+            [
+              111.6810429,
+              40.7606066
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1330355915",
+      "properties": {
+        "version": 1,
+        "timestamp": "2024-11-03T08:12:28Z",
+        "tags": {
+          "building": "yes"
+        },
+        "local_xz": [
+          [
+            275,
+            -244.9
+          ],
+          [
+            275.1,
+            -240.5
+          ],
+          [
+            281.2,
+            -240.5
+          ],
+          [
+            281.2,
+            -244.9
+          ]
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              111.6808657,
+              40.7604975
+            ],
+            [
+              111.6808817,
+              40.7604593
+            ],
+            [
+              111.6809509,
+              40.7604758
+            ],
+            [
+              111.6809349,
+              40.7605141
+            ],
+            [
+              111.6808657,
+              40.7604975
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/12246312118",
+      "properties": {
+        "version": 1,
+        "timestamp": "2024-10-12T14:07:12Z",
+        "tags": {
+          "man_made": "mast",
+          "tower:construction": "freestanding",
+          "tower:type": "lighting"
+        },
+        "local_xz": [
+          323.5,
+          -115.6
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.6818731,
+          40.7595178
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/12246312119",
+      "properties": {
+        "version": 1,
+        "timestamp": "2024-10-12T14:07:12Z",
+        "tags": {
+          "man_made": "mast",
+          "tower:construction": "freestanding",
+          "tower:type": "lighting"
+        },
+        "local_xz": [
+          233.3,
+          -102.6
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.6809015,
+          40.7591623
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/12246312120",
+      "properties": {
+        "version": 1,
+        "timestamp": "2024-10-12T14:07:12Z",
+        "tags": {
+          "man_made": "mast",
+          "tower:construction": "freestanding",
+          "tower:type": "lighting"
+        },
+        "local_xz": [
+          230.4,
+          -247
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.6803544,
+          40.7603944
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/12246312121",
+      "properties": {
+        "version": 1,
+        "timestamp": "2024-10-12T14:07:12Z",
+        "tags": {
+          "man_made": "mast",
+          "tower:construction": "freestanding",
+          "tower:type": "lighting"
+        },
+        "local_xz": [
+          324.5,
+          -248.2
+        ]
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.6814128,
+          40.7606597
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1280182530",
+      "properties": {
+        "version": 2,
+        "timestamp": "2024-11-04T11:22:44Z",
+        "tags": {
+          "natural": "scrub"
+        },
+        "local_xz": [
+          [
+            339.5,
+            -64.4
+          ],
+          [
+            289.8,
+            -64.5
+          ],
+          [
+            289.8,
+            -60.9
+          ],
+          [
+            295,
+            -59.1
+          ],
+          [
+            339.5,
+            -59.2
+          ]
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              111.6822363,
+              40.7591216
+            ],
+            [
+              111.6816748,
+              40.7589874
+            ],
+            [
+              111.6816884,
+              40.7589569
+            ],
+            [
+              111.6817533,
+              40.7589551
+            ],
+            [
+              111.6822549,
+              40.7590764
+            ],
+            [
+              111.6822363,
+              40.7591216
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1263980846",
+      "properties": {
+        "version": 4,
+        "timestamp": "2024-11-04T11:22:44Z",
+        "tags": {
+          "natural": "scrub"
+        },
+        "local_xz": [
+          [
+            293.8,
+            5.9
+          ],
+          [
+            339.3,
+            6.2
+          ],
+          [
+            339.5,
+            -59.2
+          ],
+          [
+            339.5,
+            -64.4
+          ],
+          [
+            345.3,
+            -64.4
+          ],
+          [
+            345.1,
+            11.2
+          ],
+          [
+            293.8,
+            11
+          ]
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              111.6819715,
+              40.7583938
+            ],
+            [
+              111.6824856,
+              40.758515
+            ],
+            [
+              111.6822549,
+              40.7590764
+            ],
+            [
+              111.6822363,
+              40.7591216
+            ],
+            [
+              111.6823025,
+              40.7591373
+            ],
+            [
+              111.6825696,
+              40.7584871
+            ],
+            [
+              111.6819894,
+              40.7583503
+            ],
+            [
+              111.6819715,
+              40.7583938
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

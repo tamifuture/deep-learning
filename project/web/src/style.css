@@ -1,0 +1,71 @@
+:root {
+  font-family: "Inter", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  color: #163e32;
+  background: #f5f5eb;
+  font-synthesis: none;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.topbar {
+  height: 64px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0 clamp(18px, 3.2vw, 54px);
+  background: #f9f9f1;
+  border-bottom: 1px solid #173b3026;
+}
+.brand { display: flex; gap: 11px; align-items: center; font-size: 18px; font-weight: 700; letter-spacing: -.8px; }
+.brand-mark {
+  width: 27px; height: 28px; background: #1d4b3d;
+  clip-path: polygon(50% 0, 100% 26%, 100% 75%, 50% 100%, 0 75%, 0 26%, 48% 50%, 48% 85%, 54% 82%, 54% 50%, 84% 34%, 50% 17%, 19% 33%, 4% 25%);
+}
+.section-name { padding-left: 19px; border-left: 1px solid #c3cbc0; color: #50685c; font-size: 13px; }
+.mode { margin-left: auto; display: flex; gap: 8px; align-items: center; color: #385c4b; font-size: 13px; }
+.mode i { width: 7px; height: 7px; border-radius: 50%; background: #749981; }
+.walking .mode i { background: #24865c; }
+#viewport { overflow: hidden; flex: 1; min-height: 0; position: relative; isolation: isolate; background: #d8e1d5; }
+#scene { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+#scene:focus-visible { outline: 2px solid #29745c; outline-offset: -2px; }
+.scene-heading, .compass, .position, .crosshair { position: absolute; pointer-events: none; }
+.scene-heading { top: clamp(24px, 5.2vh, 60px); left: clamp(18px, 3.2vw, 54px); }
+h1 { font-size: clamp(27px, 3.25vw, 54px); font-weight: 700; letter-spacing: -.045em; line-height: 1.2; margin: 0; }
+.scene-heading p { margin: 11px 0 0; font-size: 13px; color: #38564a; font-variant-numeric: tabular-nums; }
+.scene-heading p span { padding: 0 7px; color: #739185; }
+.compass { top: clamp(26px, 5.5vh, 62px); right: clamp(18px, 3.2vw, 54px); display: flex; align-items: center; gap: 8px; font: 600 12px var(--mono); }
+.compass-arrow { width: 12px; height: 17px; display: inline-block; background: linear-gradient(90deg, #1b4839 50%, #92a99a 50%); clip-path: polygon(50% 0, 98% 100%, 50% 75%, 2% 100%); }
+.crosshair { display: none; left: 50%; top: 50%; width: 5px; height: 5px; border: 1px solid #ffffffdd; background: #264c40; border-radius: 50%; transform: translate(-50%, -50%); }
+.walking .crosshair { display: block; }
+.controls { position: absolute; left: clamp(18px, 3.2vw, 54px); bottom: clamp(21px, 4vh, 48px); display: flex; gap: 16px; align-items: center; }
+button { font: inherit; }
+#start { display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; border: 0; padding: 14px 17px; background: #193e32; color: #fffef3; font-weight: 600; font-size: 14px; border-radius: 5px; cursor: pointer; box-shadow: 0 3px 12px #173e321a; }
+#start:hover { background: #285644; }
+#start:focus-visible { outline: 3px solid #d77e40; outline-offset: 3px; }
+#start:disabled { opacity: .6; cursor: default; }
+.button-icon { line-height: 1; font-size: 19px; }
+.instructions { padding: 7px 11px; border-radius: 4px; background: #f6f6ebeb; color: #294a3d; }
+.instructions p { margin: 0; font-size: 11px; line-height: 1.5; }
+.instructions p + p { margin-top: 3px; }
+.instructions p span { margin-left: 6px; }
+kbd { display: inline-block; text-align: center; margin-right: 2px; font: 600 10px/14px var(--mono); min-width: 15px; border: 1px solid #9eada0; border-radius: 2px; }
+.position { right: clamp(18px, 3.2vw, 54px); bottom: clamp(22px, 4vh, 48px); padding: 8px 12px; color: #234737; background: #f6f6ebeb; border-radius: 4px; }
+.position span { display: block; color: #52705e; font-size: 10px; margin-bottom: 3px; }
+.position b { font: 600 12px var(--mono); white-space: pre; }
+#error { position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%); padding: 14px 20px; border-radius: 4px; background: #f9f9f1; font-size: 14px; }
+@media (max-width: 650px) {
+  .topbar { height: 53px; gap: 12px; }
+  .section-name { display: none; }
+  .controls { align-items: flex-start; flex-direction: column-reverse; gap: 7px; }
+  .brand { font-size: 16px; }
+  .scene-heading p { font-size: 11px; }
+  .instructions { padding: 5px 8px; }
+  #start { padding: 11px 14px; }
+}
+@media (max-height: 460px) {
+  .scene-heading { top: 12px; }
+  h1 { font-size: 24px; }
+  .scene-heading p { margin-top: 4px; }
+  .controls, .position { bottom: 10px; }
+}

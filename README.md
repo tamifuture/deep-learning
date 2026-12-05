@@ -1,5 +1,13 @@
 # 深度学习课程作业 · 2026 年秋季
 
+## 期末作品《雨线·卓越楼》
+
+项目以 Blender 和 Three.js 重建卓越楼的建筑、材质和雨后场景。第四轮互动候选的画面见原始截图。仓库收录可编辑建筑母档、建模与渲染源码、巡检车行为和独立可运行的步行测试场。
+
+[查看工程与运行说明](project/) · [打开建筑母档](project/assets/blender/zhuoyue-white.blend) · [浏览实机截图](project/screenshots/) · [下载 V4 实景讲解视频](https://github.com/tamifuture/deep-learning/releases/download/coursework-2026/rainline-zhuoyue-demo-v4.mp4)
+
+## 四次课程实验
+
 四次课程实验共包含 16 组训练。每个实验目录均提供 Python 源码、运行命令、逐轮记录、测试指标和结果图。
 
 | 实验 | 内容 | 结果组数 |

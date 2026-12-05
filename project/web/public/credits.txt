@@ -1,0 +1,75 @@
+雨线 · 卓越楼  |  本地课程体验版
+
+校园建筑保留已建成的玉泉校区东院场景；巡检车、失控机械和 R–24 长枪装备均为虚构。维护巡检车外观与运动、R–24 枪械与瞄具、机械反馈、校园界面及合成音效由本项目制作。本体验并非校方发布。
+
+室内表面与天空
+Jenelle van Heerden · Oak Veneer 05 / Amal Kumar · Terrazzo Tiles / Rob Tuytel · White Plaster 02、Rusty Metal 02。由 Poly Haven 发布，CC0 1.0。本版取样及重打包了色彩、粗糙度和局部法线，并将金属磨损纹理用于机械外壳。
+https://polyhaven.com/a/oak_veneer_05
+https://polyhaven.com/a/terrazzo_tiles
+https://polyhaven.com/a/white_plaster_02
+https://polyhaven.com/a/rusty_metal_02
+
+建筑原型：内蒙古大学玉泉校区东院卓越楼。主体、室内外构件和广场雕塑依据校园影像重新建模。室内平面、家具、种植和远处建筑细节含制作推定。校徽来自内蒙古大学视觉识别资料，校方标识未提供开放再许可。SALTLINE 仅作画质对照。
+
+场地平面：© OpenStreetMap contributors，Open Database License。
+https://www.openstreetmap.org/copyright
+
+材质和天空：Poly Haven，CC0。包括 Industrial Sunset (Pure Sky)、Granite Tile 03、White Plaster 02、Oak Veneer 05、Terrazzo Tiles、Chinese Hackberry Bark 和 Brown Mud Leaves 01 等。工程的 references 和 docs/evidence 记录各资产的作者、原始图幅及加工方法。
+https://polyhaven.com/license
+
+叶片和地被轮廓：ambientCG，CC0。
+https://ambientcg.com/license
+
+路边白色轿车：Innerscene 原创 White four-door sedan，CC0。游戏版合并同材质零件、降低三角面并调整车漆和玻璃。
+https://www.innerscene.com/tools/library/3d-parts/white-four-door-sedan-1f271353
+
+云隙暮雨版使用的植被、场地与建筑资产
+
+乔木和灌丛沿用本校影像中的种植位置。前坪树形使用 Rico Cilliers 的 Tree Small 02 和 Shrub 02，Poly Haven，CC0；重新简化模型和纹理并组合栽植。
+https://polyhaven.com/a/tree_small_02
+https://polyhaven.com/a/shrub_02
+
+前坪宽叶、路边落叶使用 ambientCG 的 Leaf Set 023 表面摄影测量图，CC0；重新裁片、弯折和调色。
+https://ambientcg.com/view?id=LeafSet023
+https://ambientcg.com/license
+
+南横路使用 Sergej Majboroda 与 Jenelle van Heerden 的 Asphalt 04 骨料颜色、法线、位移和粗糙度。沟盖使用 Rob Tuytel 的 Rusty Metal 02，渲染铸铁氧化和碰磨。两套纹理来自 Poly Haven，CC0。
+https://polyhaven.com/a/asphalt_04
+https://polyhaven.com/a/rusty_metal_02
+
+外墙红砖使用 Dimitrios Savva 的 Brick Wall 10，浅色柱板和压顶使用 Rob Tuytel 的 Marble 01，柱脚与踏板使用 Charlotte Baglioni 的 Granite Tile 03。三套建筑纹理来自 Poly Haven，CC0；已调整采样范围、色彩和渲染通道。建筑构件几何由项目制作。
+https://polyhaven.com/a/brick_wall_10
+https://polyhaven.com/a/marble_01
+https://polyhaven.com/a/granite_tile_03
+https://polyhaven.com/license
+
+Three.js 二进制发行许可如下。
+
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+R–24 长枪与机械单位
+R–24 紧凑长枪的轮廓、分件、可动结构、瞄准镜片和全部程序 PBR 贴图均为本项目原创，不使用任何第三方枪械或商业游戏资产。可编辑母档为 assets/blender/forge-viewmodel.blend，重建脚本为 assets/blender/generate_forge_viewmodel.py；运行文件 models/forge/viewmodel.glb 内嵌全部纹理与挂点。
+
+敌对机械表面的细磨损采用 Poly Haven 的 Rusty Metal 02（CC0）。
+https://polyhaven.com/a/rusty_metal_02
+https://polyhaven.com/license
