@@ -4,7 +4,7 @@
 
 Windows 最终版可从南广场进入卓越楼，探索东附 DF 和西附 XF 的一楼走廊。双击 EXE 后在浏览器点击「开始探索」，游玩时保持启动器窗口打开。
 
-[下载 Windows 最终版（EXE）](https://github.com/tamifuture/deep-learning/releases/download/rainline-final-v1/Rainline-Zhuoyue-Final.exe) · [最终版源码与构建说明](project/) · [观看 V4 实景讲解（1 分 42 秒）](https://github.com/tamifuture/deep-learning/releases/download/coursework-2026/rainline-zhuoyue-demo-v4.mp4)
+[下载 Windows 最终版（EXE）](https://github.com/tamifuture/deep-learning/releases/download/rainline-final-v1/Rainline-Zhuoyue-Final.exe) · [最终版源码与构建说明](project/) · [在线观看 V4 Demo（1 分 42 秒）](https://tamifuture.github.io/deep-learning/) · [项目代码许可](project/LICENSE)
 
 ## 四次课程实验
 

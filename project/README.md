@@ -1,6 +1,6 @@
 # 雨线·卓越楼
 
-[下载 Windows 最终版（EXE）](https://github.com/tamifuture/deep-learning/releases/download/rainline-final-v1/Rainline-Zhuoyue-Final.exe) · [发行说明](https://github.com/tamifuture/deep-learning/releases/tag/rainline-final-v1) · [观看 V4 实景讲解（1 分 42 秒）](https://github.com/tamifuture/deep-learning/releases/download/coursework-2026/rainline-zhuoyue-demo-v4.mp4)
+[下载 Windows 最终版（EXE）](https://github.com/tamifuture/deep-learning/releases/download/rainline-final-v1/Rainline-Zhuoyue-Final.exe) · [发行说明](https://github.com/tamifuture/deep-learning/releases/tag/rainline-final-v1) · [在线观看 V4 Demo（1 分 42 秒）](https://tamifuture.github.io/deep-learning/) · [下载 V4 视频](https://github.com/tamifuture/deep-learning/releases/download/coursework-2026/rainline-zhuoyue-demo-v4.mp4)
 
 在 Windows 双击 `Rainline-Zhuoyue-Final.exe`，保持启动器窗口打开。在浏览器点击「开始探索」，从南广场进入卓越楼。WASD 移动，鼠标环视，E 开关门，左键发射，右键瞄准，R 换弹，Esc 暂停。浏览器需支持 WebGL 2，游戏资源已包含在 EXE 内。
 
@@ -18,7 +18,7 @@
 
 ## 从源码运行与打包
 
-下载[最终版源码](https://github.com/tamifuture/deep-learning/archive/refs/tags/rainline-final-v1.zip)，解压后进入 `project`。使用 Node.js 24 和 pnpm 11.25.0。
+下载[包含许可证的最终版源码 ZIP](https://github.com/tamifuture/deep-learning/releases/download/rainline-final-v1/Rainline-Zhuoyue-Source.zip)，解压后进入 `Rainline-Zhuoyue-Source`。使用 Node.js 24 和 pnpm 11.25.0。
 
 ```powershell
 pnpm --dir web install --frozen-lockfile
@@ -37,3 +37,7 @@ New-Item -ItemType Directory -Path '.\release\out' -Force | Out-Null
 ## 素材与署名
 
 场地数据来源和可再分发条款见[资产来源与许可](docs/evidence/assets.md)及[完整署名](web/public/credits.txt)。校园标识作为楼体细节展示。此作为课程项目，与校方官方发布无关。
+
+## 代码许可证
+
+《雨线·卓越楼》由项目作者有权授权的原创程序源码采用 [MIT 许可证](LICENSE)。课程实验、V4 视频、校徽和美术资产各按其原有权利说明处理。第三方代码、贴图、模型和地图数据沿用各自的许可与署名。
