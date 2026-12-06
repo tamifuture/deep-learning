@@ -1,29 +1,45 @@
 <!doctype html>
-<html lang="zh-CN" data-campus-tour>
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="application-name" content="Rainline Campus Tour"><meta name="theme-color" content="#102323">
-  <title>雨线 · 卓越楼 | 校园互动试玩</title><link rel="icon" href="data:,">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b2a29">
+  <title>雨线 · 卓越楼</title>
+  <link rel="icon" href="data:,">
 </head>
 <body>
-  <main>
-    <canvas id="scene" aria-label="卓越楼校园三维漫游" tabindex="0"></canvas>
-    <div id="location" aria-live="off">南广场</div>
-    <section id="menu" aria-labelledby="title">
-      <div class="panel">
-        <p class="place">内蒙古大学 · 玉泉校区</p>
-        <h1 id="title">雨线<span>卓越楼</span></h1>
-        <p id="summary">在南广场观察巡检车，沿中央风洞步入教学楼，也可以从西附走廊直接参观讲授教室。</p>
-        <label for="tour-stop">参观起点</label>
-        <select id="tour-stop"><option value="plaza">南广场 · 巡检车</option><option value="lecture">西附走廊 · 讲授教室</option></select>
-        <button id="start-tour" disabled>正在载入校园…</button>
-        <p class="controls"><b>WASD</b> 移动　<b>鼠标</b> 环视　<b>Shift</b> 快走<br><b>E</b> 互动　<b>← →</b> 转向　<b>Esc</b> 暂停</p>
-        <p id="load-error" role="alert" hidden></p>
-        <a class="credits" href="./credits.txt" target="_blank" rel="noopener">素材与署名</a>
-      </div>
+  <main id="viewport">
+    <canvas id="scene" tabindex="0" aria-label="卓越楼与校园第一人称游戏画面"></canvas>
+    <section id="brief" aria-labelledby="mission-title">
+      <p class="kicker">内蒙古大学玉泉校区</p>
+      <h1 id="mission-title">雨线<span>卓越楼</span></h1>
+      <p id="mission-description">沿南广场走到教学楼。青绿色巡检车会给你让路；室内的橙红机械单位会主动攻击。</p>
+      <div class="brief-actions"><button id="walk" disabled>开始探索</button></div>
     </section>
-    <div id="interaction" hidden></div><div id="feedback" role="status" aria-live="polite" hidden></div>
-    <button id="pause-tour" aria-label="暂停并选择参观起点" hidden>暂停 <small>Esc</small></button>
+    <div id="fps-hud" hidden>
+      <div id="pulse-reticle" aria-hidden="true"><i></i></div><div id="pulse-hit" aria-hidden="true"></div>
+      <div id="pulse-damage" aria-hidden="true"></div>
+      <div id="boss-hud" role="status" hidden><div class="boss-label"><span>中立飞行机械 · 观测者</span><b id="boss-hp">720 / 720</b></div><div class="boss-track"><i id="boss-health"></i></div></div>
+      <div class="suit-readout"><small>生命</small><strong id="fps-hp">100</strong><span id="fps-location"></span><div class="charge-track"><i id="fps-health"></i></div></div>
+      <div class="pulse-readout"><small id="fps-weapon">R–24 紧凑长枪</small><div><strong id="fps-mag">30</strong><span id="fps-stock"> / ∞</span></div><div class="charge-track"><i id="fps-charge"></i></div></div>
+      <div id="fps-feedback" role="status"></div>
+    </div>
+    <div id="interaction" role="status" hidden></div>
+    <div id="error" role="alert" hidden></div>
   </main>
-  <script type="module" src="/src/campus/tour.ts"></script>
-</body></html>
+  <footer class="dock">
+    <nav aria-label="固定对照视角" id="views" hidden>
+      <button type="button" data-view="standard">正面标准照</button><button type="button" data-view="rear">背侧入口</button>
+      <button type="button" data-view="aerial">航拍斜视</button><button type="button" data-view="front">南广场</button>
+      <button type="button" data-view="shore">水岸斜视</button><button type="button" data-view="long">历史长立面</button><button type="button" data-view="detail">翼楼近景</button>
+    </nav>
+    <div class="actions"><a id="reference" target="_blank" rel="noreferrer" hidden>实景原照</a><button type="button" id="imaging-open" aria-haspopup="dialog">影像</button><label class="quality-setting" for="quality">画质 <select id="quality" disabled><option value="high">高画质</option><option value="ultra" selected>极致</option></select></label><label class="look-setting" for="sensitivity">鼠标灵敏度 <input id="sensitivity" type="range" min="0.5" max="2" step="0.1" value="1" aria-describedby="sensitivity-value"><output id="sensitivity-value" for="sensitivity">1.0×</output></label><button id="sound" type="button" title="切换游戏声音 (M)" aria-pressed="true">声音 · 开</button></div>
+    <div class="caption"><span id="readout" role="status">正在加载校园</span><a id="open-campus" target="_blank" rel="noopener" hidden>在独立标签页打开</a><span>WASD 移动 / Shift 跑 / Ctrl 蹲 / 空格跳 / E 开门 / Esc 暂停<br>左键发射 / 右键瞄准 / R 换弹 / 单装备（1 / 2 不切换）</span><a href="./credits.txt" target="_blank" rel="noopener">素材与许可</a></div>
+  </footer>
+  <dialog id="imaging-menu" aria-labelledby="imaging-title">
+    <div class="travel-heading"><h2 id="imaging-title">影像设置</h2><button type="button" id="imaging-close">关闭</button></div>
+    <div id="imaging-values"></div><button type="button" id="imaging-reset">恢复推荐值</button>
+  </dialog>
+  <script type="module" src="/src/campus/main.ts"></script>
+</body>
+</html>

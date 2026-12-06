@@ -2,6 +2,8 @@ import * as THREE from 'three'
 import { EYE_HEIGHT, WALKER_RADIUS, type Footprint } from '../movement.ts'
 import { buildFurnishings } from './furnishings.ts'
 import { brushedMetal, roomDaylight, terrazzoFloor, veneeredWood } from './classroom-surfaces.ts'
+import { corridorReflectionStats, corridorWings, createCorridorReflection, polishedTerrazzo, publishCorridorReflectionStats, researchPoster,
+  wayfindingPlate, type CorridorWingId } from './df-corridor.ts'
 import { mountPrint } from './hall-graphics.ts'
 import { finishHallSurfaces } from './hall-surfaces.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -20,6 +22,9 @@ const colors = {
   inlay: brick(0x7a8881,.46), steel: brushedMetal(0x9aa4a4,.36,.52), enamel: brick(0x964c42,.43),
   reveal: brick(0xb7b8ae), louvre: brick(0x657773), ivory: brick(0xf1ebe1,.43),
   cabinet: brick(0x798887,.54,.24), cabinetTrim:brick(0x404b4c,.48,.32), bin:brick(0xa89879,.89),
+  // 东附一楼走廊专用：低饱和灰绿哑光护墙、规整踢脚线与金属压条、深灰门套。
+  dado1F: brick(0xa7b6ac,.84), nosing1F: brick(0x6f7673,.66), trim1F: brushedMetal(0x8f9894,.42,.56),
+  casing: brick(0x4d5358,.58),
   glow: new THREE.MeshStandardMaterial({color: 0xfff3d8, emissive: 0xffe6ba, emissiveIntensity: 1.5}),
 }
 type Finish = keyof typeof colors
@@ -122,37 +127,59 @@ export function buildInterior() {
     stamp(shaft,finish)
   }
   const tile=terrazzoFloor(), acoustic=acousticMaterial()
+  // 两翼各一套地坪反射：贴图、投影矩阵、裁剪盒与启停状态都按翼分开管理。
+  const reflections: Record<CorridorWingId, ReturnType<typeof createCorridorReflection>> = {
+    df: createCorridorReflection(corridorWings.df),
+    xf: createCorridorReflection(corridorWings.xf),
+  }
+  const polished: Record<CorridorWingId, THREE.MeshStandardMaterial> = {
+    df: polishedTerrazzo(reflections.df),
+    xf: polishedTerrazzo(reflections.xf),
+  }
   roomDaylight(tile,true)
   roomDaylight(acoustic)
   const finishes = new Map<string, { material:THREE.Material; pieces:THREE.BufferGeometry[] }>()
-  function finishPlane(x1:number,z1:number,x2:number,z2:number,y:number,down:boolean) {
+  const polishedMeshes: Partial<Record<CorridorWingId, THREE.Mesh>> = {}
+  type Polish = CorridorWingId | false
+  function finishPlane(x1:number,z1:number,x2:number,z2:number,y:number,down:boolean,polish:Polish=false) {
     const geometry = new THREE.PlaneGeometry(x2-x1,z2-z1)
     geometry.rotateX(down ? Math.PI/2 : -Math.PI/2)
     geometry.translate((x1+x2)/2,y,(z1+z2)/2)
     const positions = geometry.attributes.position
     const cellX = down ? .60 : 2., cellZ = down ? 1.20 : 2.
     for (let i=0;i<positions.count;i++) geometry.attributes.uv.setXY(i,positions.getX(i)/cellX,positions.getZ(i)/cellZ)
-    const key = [Math.sign(x1+x2),Math.round(y),down].join('/')
-    const entry = finishes.get(key) ?? {material:down?acoustic:tile,pieces:[]}
+    const key = [Math.sign(x1+x2),Math.round(y),down,polish].join('/')
+    const entry = finishes.get(key) ?? {
+      material: polish ? polished[polish] : down ? acoustic : tile, pieces: [],
+    }
     entry.pieces.push(geometry)
     finishes.set(key,entry)
   }
-  function slab(x1: number,z1: number,x2: number,z2: number, y: number) {
+  // tops 允许把一块楼板的面层拆成若干矩形，其中一部分用抛光水磨石。
+  function slab(x1: number,z1: number,x2: number,z2: number, y: number,
+    tops?: readonly (readonly [number,number,number,number,Polish])[]) {
     const w = x2-x1, d = z2-z1, thickness = 0.19
     box((x1+x2)/2, y-thickness/2-0.004, (z1+z2)/2, w,thickness,d,'ceiling')
-    finishPlane(x1,z1,x2,z2,y,false)
+    if(tops) for(const [a,b,c,e,polish] of tops) finishPlane(a,b,c,e,y,false,polish)
+    else finishPlane(x1,z1,x2,z2,y,false)
     if(y>FLOOR_ONE) finishPlane(x1,z1,x2,z2,y-thickness-.009,true)
   }
   // Cut each elevated slab only where its incoming flight actually penetrates it.
-  function spanSlab(side:number, a:number,z0:number,b:number,z1:number,y:number) {
-    slab(Math.min(side*a,side*b),z0,Math.max(side*a,side*b),z1,y)
+  // tops 用正坐标描述，按 side 镜像后再交给 slab，西附才不会被画到东附一侧。
+  function spanSlab(side:number, a:number,z0:number,b:number,z1:number,y:number,
+    tops?: readonly (readonly [number,number,number,number,Polish])[]) {
+    const mirrored = tops?.map(([p,q,r,s,polish]) =>
+      [Math.min(side*p,side*r),q,Math.max(side*p,side*r),s,polish] as const)
+    slab(Math.min(side*a,side*b),z0,Math.max(side*a,side*b),z1,y,mirrored)
   }
   for(const f of storeys) {
     const y=floorY(f)
     for(const side of [-1,1]) {
-      spanSlab(side,20,-7,53.05,-2,y)
-      spanSlab(side,44.15,-2,53.05,16,y)
-      spanSlab(side,40.5,16,82.8,31.58,y)
+      // 东附 DF 与西附 XF 一楼只把三段同高通道拆成抛光水磨石批次，教室、卫生间和楼梯间沿用原地面。
+      const oneF: Polish = f===1 ? (side>0 ? 'df' : 'xf') : false
+      spanSlab(side,20,-7,53.05,-2,y,oneF?[[20,-7,53.05,-2,oneF]]:undefined)
+      spanSlab(side,44.15,-2,53.05,16,y,oneF?[[44.15,-2,53.05,16,oneF]]:undefined)
+      spanSlab(side,40.5,16,82.8,31.58,y,oneF?[[40.5,16,82.8,20,oneF],[40.5,20,82.8,31.58,false]]:undefined)
       if(f===1) spanSlab(side,32.25,-18,44.5,-7,y)
       else {
         const stairX=f===2?STAIR.firstX:STAIR.secondX
@@ -176,16 +203,32 @@ export function buildInterior() {
     const mesh=new THREE.Mesh(mergeGeometries(pieces)!,material)
     mesh.receiveShadow=true
     group.add(mesh)
+    for(const [id,mat] of Object.entries(polished)) if(material===mat) polishedMeshes[id as CorridorWingId]=mesh
     for(const piece of pieces) piece.dispose()
   }
   const layerHeight=(f:Storey)=>(f===1?FLOOR_TWO:f===2?FLOOR_THREE:TOP)-floorY(f)-.19
-  function wall(floor: Storey, x1: number,z1: number,x2: number,z2: number) {
+  /** 一楼走廊护墙：'auto' 沿用东附整层规则，'corridor' 只在显式指定的走廊墙面加。 */
+  type WallTone = 'auto' | 'corridor'
+  /**
+   * clad=0 两面都贴（东附现状）；clad=±1 只贴指定一侧，教室、卫生间和楼梯间那一面
+   * 保持原有抹灰。薄板以墙面为中心，走廊侧的凸出量与双面做法相同。
+   */
+  function wall(floor: Storey, x1: number,z1: number,x2: number,z2: number, tone: WallTone = 'auto', clad: 0|1|-1 = 0) {
     const fy = floorY(floor), w = x2-x1, d = z2-z1, h = layerHeight(floor)
     const x=(x1+x2)/2,z=(z1+z2)/2
+    // 东附一楼走廊改用低饱和灰绿哑光护墙、规整踢脚线和金属压条。
+    const corridor1F = tone==='corridor' || (floor===1&&x1>0)
     box(x,fy+h/2,z,w,h,d,'plaster')
-    box(x,fy+0.52,z,w+0.016,1.04,d+0.016,'dado')
-    box(x,fy+1.04,z,w+0.025,0.035,d+0.025,'trim')
-    box(x,fy+0.075,z,w+0.025,0.15,d+0.025,'nosing')
+    const alongX = w>=d, thickness = alongX?d:w
+    const cladBox = (extra:number, height:number, y:number, finish:Finish) => {
+      if(!clad) box(x,y,z,w+extra,height,d+extra,finish)
+      else if(alongX) box(x,y,z+clad*thickness/2,w+extra,height,extra,finish)
+      else box(x+clad*thickness/2,y,z,extra,height,d+extra,finish)
+    }
+    cladBox(.016,1.04,fy+.52,corridor1F?'dado1F':'dado')
+    cladBox(.025,.035,fy+1.04,corridor1F?'trim1F':'trim')
+    if(corridor1F) cladBox(.032,.12,fy+.06,'nosing1F')
+    else cladBox(.025,.15,fy+.075,'nosing')
     solids[floor].push(rect(x1,z1,x2,z2))
   }
   const names = {outside:'室外',tunnel:'开放风洞',bridge:'东西附楼连通廊',xfCorridor:'西附 XF 走廊',
@@ -255,13 +298,14 @@ export function buildInterior() {
     for(const edge of [-1,1]) box(x+edge*(DOOR_WIDTH/2+.042),fy+DOOR_HEIGHT/2,z,.085,DOOR_HEIGHT,.24,'frame')
     box(x,fy+DOOR_HEIGHT+.045,z,DOOR_WIDTH+.17,.09,.24,'frame')
     box(x,fy+2.30,z+.040,DOOR_WIDTH,.052,.022,'frame')
-    label(group,spec.label,x+1.46,fy+1.65,z-.111,1.12,.31,Math.PI)
+    // 门牌落在门扇朝向走廊一侧的同一相对位置：西附镜像后仍贴着自家门洞。
+    label(group,spec.label,x+Math.sign(x)*1.46,fy+1.65,z-.111,1.12,.31,Math.PI)
     const cells = Array.from({length:8},()=>rect(0,0,0,0))
     solids[floor].push(...cells)
     return {spec, leaf, width, angle:0, open:false, cells}
   })
-  function wingWall(f:Storey,side:number,a:number,z0:number,b:number,z1:number) {
-    wall(f,Math.min(side*a,side*b),z0,Math.max(side*a,side*b),z1)
+  function wingWall(f:Storey,side:number,a:number,z0:number,b:number,z1:number,tone:WallTone='auto',clad:0|1|-1=0) {
+    wall(f,Math.min(side*a,side*b),z0,Math.max(side*a,side*b),z1,tone,clad)
   }
   function glazedPerimeter(f:Storey,side:number,a:number,z0:number,b:number,z1:number) {
     const x0=Math.min(side*a,side*b),x1=Math.max(side*a,side*b),y=floorY(f)
@@ -272,13 +316,13 @@ export function buildInterior() {
     box((x0+x1)/2,y+.34,(z0+z1)/2,x1-x0,.68,z1-z0,'dado')
     box((x0+x1)/2,y+.052,(z0+z1)/2,x1-x0+.014,.104,z1-z0+.014,'nosing')
   }
-  function horizontalWall(f:Storey,side:number,a:number,b:number,z:number,gaps:number[][]) {
+  function horizontalWall(f:Storey,side:number,a:number,b:number,z:number,gaps:number[][],tone:WallTone='auto',clad:0|1|-1=0) {
     let edge=a
     for(const [left,right] of gaps) {
-      if(left>edge) wingWall(f,side,edge,z-.10,left,z+.10)
+      if(left>edge) wingWall(f,side,edge,z-.10,left,z+.10,tone,clad)
       edge=right
     }
-    if(b>edge) wingWall(f,side,edge,z-.10,b,z+.10)
+    if(b>edge) wingWall(f,side,edge,z-.10,b,z+.10,tone,clad)
   }
   function directionSign(text:string,x:number,y:number,z:number,w:number,yaw=0) {
     const endOn=Math.abs(Math.sin(yaw))>.9
@@ -303,6 +347,14 @@ export function buildInterior() {
       box(x+(alongX?screw:0),y-.069,z+(alongX?0:screw),.015,.009,.015,'steel')
     }
   }
+  function linearGroup(x:number,y:number,z:number,alongX:boolean,count:number,length:number,gap=.24) {
+    for(let i=0;i<count;i++) {
+      const offset=(i-(count-1)/2)*gap
+      const px=alongX?x:x+offset, pz=alongX?z+offset:z
+      box(px,y-.018,pz,alongX?length:.085,.036,alongX?.085:length,'steel')
+      box(px,y-.040,pz,alongX?length-.07:.05,.014,alongX?.05:length-.07,'glow')
+    }
+  }
   for(const f of storeys) {
     const fy=floorY(f), h=layerHeight(f)
     for(const side of [-1,1]) {
@@ -314,15 +366,28 @@ export function buildInterior() {
       if(f<3) box(side*20.11,fy+h+.095,-13,.22,.19,26,'plaster')
       if(f===1) {
         box(side*20.11,fy+(2.88+h)/2,-5,.22,h-2.88,4,'plaster')
-        directionSign(wing+'  教学区',side*19.96,fy+3.12,-5.0,2.75,-side*Math.PI/2)
-        for(const z of [-7,-3]) box(side*20.09,fy+1.43,z,.28,2.86,.11,'frame')
+        directionSign(side>0?'东附 DF · 1F':'西附 XF · 1F',side*19.96,side>0?fy+3.22:fy+3.12,-5.0,2.75,-side*Math.PI/2)
+        for(const z of [-7,-3]) box(side*20.09,fy+1.43,z,.28,2.86,.11,'casing')
+        // 深灰门套与暖白嵌灯：从风洞一侧认出本翼入口，门洞净宽仍为 4 米。
+        for(const z of [-7.12,-2.88]) {
+          box(side*19.95,fy+1.44,z,.10,2.88,.24,'casing')
+          solids[1].push(rect(Math.min(side*19.90,side*20.0),z-.12,Math.max(side*19.90,side*20.0),z+.12))
+        }
+        box(side*19.95,fy+2.93,-5,.10,.10,4.48,'casing')
+        box(side*19.894,fy+2.93,-5,.012,.045,3.6,'glow')
+        for(const z of [-6.2,-5,-3.8]) {
+          box(side*20.11,fy+2.868,z,.16,.02,.16,'steel')
+          box(side*20.11,fy+2.860,z,.11,.012,.11,'glow')
+        }
       }
       wingWall(f,side,52.87,-7,53.07,-2)
-      horizontalWall(f,side,20.22,53.05,-2,[[46,51]])
+      horizontalWall(f,side,20.22,53.05,-2,[[46,51]],f===1?'corridor':'auto')
       // Keep the stair room separated from the wing hall. F2 also has an
       // independent level corridor along the outside of the switchback.
       const stairEntry=f===1?[[32.45,35.55]]:f===2?[[41.1,44.25]]:[[36.45,39.55]]
-      horizontalWall(f,side,20.22,53.05,-7,stairEntry)
+      // 西附一楼只给走廊这一面贴灰绿护墙，楼梯间内保持原有抹灰。
+      const stairWallTone: WallTone = f===1&&side<0?'corridor':'auto'
+      horizontalWall(f,side,20.22,53.05,-7,stairEntry,stairWallTone,f===1&&side<0?1:0)
       wingWall(f,side,32.25,-18,32.45,-7)
       wingWall(f,side,44.25,-18,44.45,-7)
       wingWall(f,side,32.25,-18,44.45,-17.8)
@@ -337,10 +402,11 @@ export function buildInterior() {
       }
       for(const x of [40.62,82.55]) glazedPerimeter(f,side,x-.09,16,x+.09,31.5)
       for(const [a,b] of [[40.6,44.1],[53.1,82.6]]) glazedPerimeter(f,side,a,16.06,b,16.26)
-      horizontalWall(f,side,44.1,53.1,16.16,[[46,51]])
+      horizontalWall(f,side,44.1,53.1,16.16,[[46,51]],f===1?'corridor':'auto')
       const roomDoors=doors.filter(d=>d.floor===f && Math.sign(d.x)===side)
       const gaps=roomDoors.map(d=>[Math.abs(d.x)-DOOR_WIDTH/2,Math.abs(d.x)+DOOR_WIDTH/2]).sort((a,b)=>a[0]-b[0])
-      horizontalWall(f,side,40.6,82.6,20,gaps)
+      // 西附一楼教室与卫生间门外：走廊侧灰绿护墙，房间内保持原有材质。
+      horizontalWall(f,side,40.6,82.6,20,gaps,f===1&&side<0?'corridor':'auto',f===1&&side<0?-1:0)
       for(const d of roomDoors)
         box(d.x,fy+DOOR_HEIGHT+(h-DOOR_HEIGHT)/2,20,DOOR_WIDTH,h-DOOR_HEIGHT,.20,'plaster')
       if(roomDoors.length) {
@@ -383,6 +449,96 @@ export function buildInterior() {
       troffer(side*35.65,fy+h-.015,-16.1,true,1.28)
       box(side*37.1,fy+1.85,-17.77,.82,.30,.065,'steel')
       for(let i=0;i<5;i++) box(side*37.1,fy+1.755+i*.046,-17.726,.73,.022,.027,'louvre')
+      if(f===1&&side>0) {
+        // ---- 东附 DF 一楼走廊：导视、展板、成组线性灯与窄长椅 ----
+        // 主廊南墙（z=-2.10 面）挂三幅薄框原创校园科研展板，起点 x≈25.2。
+        for(const [index,x] of [26.2,28.8,31.4].entries()) {
+          const cy=fy+1.62,w=1.86,ht=1.24,back=-2.10
+          box(x,cy,back-.016,w+.05,ht+.05,.032,'casing')
+          box(x,cy,back-.034,w+.012,ht+.012,.010,'ivory')
+          const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,ht),researchPoster(index))
+          panel.position.set(x,cy,back-.040)
+          panel.rotation.y=Math.PI
+          group.add(panel)
+          // 展板上方一条洗墙灯，灯光与地面倒影形成层次。
+          box(x,cy+ht/2+.13,back-.055,1.20,.030,.070,'steel')
+          box(x,cy+ht/2+.112,back-.072,1.14,.012,.040,'glow')
+        }
+        // 楼梯口：楼层牌与局部洗墙光。
+        wallPrint('floor',31.4,fy+1.64,-6.9,.63,.85,1,'1F')
+        linearGroup(34,fy+h-.02,-6.45,true,1,2.8)
+        // 玻璃转接廊转角短墙贴导视。
+        for(const [x,face] of [[44.28,1],[52.90,-1]] as const) {
+          box(x+face*.014,fy+1.66,-1.0,.028,.66,1.56,'steel')
+          const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.46,.56),wayfindingPlate('← 研讨教室 · 卫生间','主廊 · 楼梯 →'))
+          plate.position.set(x+face*.031,fy+1.66,-1.0)
+          plate.rotation.y=face*Math.PI/2
+          group.add(plate)
+        }
+        // 教室与卫生间门外：深 0.40 米的窄长椅，贴 z=19.9 的连续实墙。
+        const benchX=69,benchZ=19.70
+        box(benchX,fy+0.445,benchZ,2.0,.05,.40,'wood')
+        box(benchX,fy+0.405,benchZ,1.92,.04,.34,'steel')
+        for(const dx of [-0.86,0.86]) {
+          box(benchX+dx,fy+0.20,benchZ,.05,.40,.34,'steel')
+          box(benchX+dx,fy+0.012,benchZ,.10,.024,.40,'steel')
+        }
+        box(benchX,fy+0.20,benchZ+.15,1.66,.04,.03,'steel')
+        const benchFootprint=rect(68.0,19.50,70.0,19.90)
+        solids[1].push(benchFootprint)
+        // 沿吊顶分格安装成组线性灯：主廊、玻璃转接廊与教室门外。
+        for(const x of [28.2,36.6,45.0]) linearGroup(x,fy+h-.02,-4.6,true,3,2.4)
+        for(const z of [4,10]) linearGroup(48.5,fy+h-.02,z,false,3,2.4)
+        for(const x of [53.5,67.5,74.5]) linearGroup(x,fy+h-.02,18.15,true,3,2.4)
+      }
+      if(f===1&&side<0) {
+        // ---- 西附 XF 一楼走廊：与东附同一套展板、导视、成组线性灯与窄长椅 ----
+        // 主廊南墙（z=-2.10 面）挂三幅薄框原创校园科研展板。
+        for(const [index,x] of [-26.2,-28.8,-31.4].entries()) {
+          const cy=fy+1.62,w=1.86,ht=1.24,back=-2.10
+          box(x,cy,back-.016,w+.05,ht+.05,.032,'casing')
+          box(x,cy,back-.034,w+.012,ht+.012,.010,'ivory')
+          const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,ht),researchPoster(index))
+          panel.position.set(x,cy,back-.040)
+          panel.rotation.y=Math.PI
+          group.add(panel)
+          // 展板上方一条洗墙灯，灯光与地面倒影形成层次。
+          box(x,cy+ht/2+.13,back-.055,1.20,.030,.070,'steel')
+          box(x,cy+ht/2+.112,back-.072,1.14,.012,.040,'glow')
+        }
+        // 楼梯口：楼层牌与局部洗墙光。灯与牌留在西侧原位，入口两排机械的通行宽度不变。
+        wallPrint('floor',-31.4,fy+1.64,-6.9,.63,.85,1,'1F')
+        linearGroup(-34,fy+h-.02,-6.45,true,1,2.8)
+        // 玻璃转接廊转角短墙贴西附导视。箭头按站在牌前看墙的实际朝向落位：
+        // 东侧短墙（x=-44.28，朝 -x，看牌时面朝 +x）右手是讲授教室与卫生间；
+        // 西侧短墙（x=-52.90，朝 +x，看牌时面朝 -x）右手回主廊与楼梯。
+        for(const [x,face,top,bottom] of [
+          [-44.28,-1,'讲授教室 · 西附卫生间 →','← 主廊 · 楼梯'],
+          [-52.90,1,'← 讲授教室 · 西附卫生间','主廊 · 楼梯 →'],
+        ] as const) {
+          box(x+face*.014,fy+1.66,-1.0,.028,.66,1.56,'steel')
+          const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.46,.56),wayfindingPlate(top,bottom))
+          plate.position.set(x+face*.031,fy+1.66,-1.0)
+          plate.rotation.y=face*Math.PI/2
+          group.add(plate)
+        }
+        // 讲授教室与西附卫生间门外：深 0.40 米的窄长椅，贴 z=19.9 的连续实墙，
+        // 距卫生间门扇最近边缘 2.2 米，门开向卫生间一侧，净空与碰撞和实物一致。
+        const benchX=-69,benchZ=19.70
+        box(benchX,fy+0.445,benchZ,2.0,.05,.40,'wood')
+        box(benchX,fy+0.405,benchZ,1.92,.04,.34,'steel')
+        for(const dx of [-0.86,0.86]) {
+          box(benchX+dx,fy+0.20,benchZ,.05,.40,.34,'steel')
+          box(benchX+dx,fy+0.012,benchZ,.10,.024,.40,'steel')
+        }
+        box(benchX,fy+0.20,benchZ+.15,1.66,.04,.03,'steel')
+        const benchFootprint=rect(-70.0,19.50,-68.0,19.90)
+        solids[1].push(benchFootprint)
+        // 沿吊顶分格安装成组线性灯：主廊、玻璃转接廊与教室门外。
+        for(const x of [-28.2,-36.6,-45.0]) linearGroup(x,fy+h-.02,-4.6,true,3,2.4)
+        for(const z of [4,10]) linearGroup(-48.5,fy+h-.02,z,false,3,2.4)
+        for(const x of [-53.5,-67.5,-74.5]) linearGroup(x,fy+h-.02,18.15,true,3,2.4)
+      }
     }
   }
   for(const z of [CROSSING.near,CROSSING.far]) wall(3,-20,z-.10,20,z+.10)
@@ -491,6 +647,9 @@ export function buildInterior() {
     group.add(zone.group)
     solids[zone.floor as Storey].push(...zone.solids)
   }
+  // 长椅按现有家具碰撞逻辑处理：行走碰撞已登记，射击判定也按家具高度计算。
+  zones.find(zone=>zone.room==='dfWC')?.solids.push(rect(68.0,19.50,70.0,19.90))
+  zones.find(zone=>zone.room==='xfWC')?.solids.push(rect(-70.0,19.50,-68.0,19.90))
   type Lamp = {x:number;z:number;feet:number;y:number;power:number;aimX:number;aimZ:number;aimY:number;score:number;teaching:boolean}
   const fixtures:Lamp[] = []
   function fixture(x:number,z:number,feet:number,height:number,power:number,aimX=x,aimZ=z,aimY=feet,teaching=false) {
@@ -520,6 +679,24 @@ export function buildInterior() {
       fixture(side*34.8,-13.8,y,ceiling,28,side*34,-15.2,y+1.2)
       fixture(side*49,10,y,ceiling,27)
       for(const x of [49,61,73]) fixture(side*x,18.1,y,ceiling,28,side*x,18.05,y+.40)
+      if(f===1&&side>0) {
+        // 东附一楼新增灯具：入口嵌灯、展板洗墙、楼梯口洗墙与三段通道的成组线性灯。
+        fixture(19.55,-5,y,y+2.80,24,19.55,-5,y)
+        fixture(28.8,-3.5,y,ceiling,22,28.8,-2.12,y+1.5)
+        fixture(34,-6.25,y,ceiling,20,34,-6.92,y+1.5)
+        for(const x of [28.2,36.6,45.0]) fixture(x,-4.6,y,ceiling,20)
+        for(const z of [4,10]) fixture(48.5,z,y,ceiling,20)
+        for(const x of [53.5,67.5,74.5]) fixture(x,18.15,y,ceiling,20)
+      }
+      if(f===1&&side<0) {
+        // 西附一楼沿用同一套灯具：入口嵌灯、展板洗墙、楼梯口洗墙与三段通道的成组线性灯。
+        fixture(-19.55,-5,y,y+2.80,24,-19.55,-5,y)
+        fixture(-28.8,-3.5,y,ceiling,22,-28.8,-2.12,y+1.5)
+        fixture(-34,-6.25,y,ceiling,20,-34,-6.92,y+1.5)
+        for(const x of [-28.2,-36.6,-45.0]) fixture(x,-4.6,y,ceiling,20)
+        for(const z of [4,10]) fixture(-48.5,z,y,ceiling,20)
+        for(const x of [-53.5,-67.5,-74.5]) fixture(x,18.15,y,ceiling,20)
+      }
     }
   }
   for(const x of [-16,-8,0,8,16]) fixture(x,-4.5,FLOOR_THREE,TOP-.32,25,x,-4.5,FLOOR_THREE+.9)
@@ -646,5 +823,24 @@ export function buildInterior() {
   function location(position:THREE.Vector3,room=roomAtPosition(position)) {
     return room==='outside' ? '室外' : ['一层','二层','三层'][storeyAt(position.y-EYE_HEIGHT)-1]+' · '+names[room]
   }
-  return {group,groundHeight,furnitureZones:zones,solidsAt:(feet:number)=>solids[storeyAt(feet)],state,location,roomAtPosition,update,interact,interaction}
+  // 两翼一楼走廊地坪的局部平面反射。每翼只在主相机看得见本翼地坪时更新，
+  // 且一帧至多一次反射场景绘制；两翼门控盒不相交，因此同时最多一翼在画。
+  const reflectionList = Object.values(reflections)
+  function updateReflection(renderer:THREE.WebGLRenderer, scene:THREE.Scene, camera:THREE.PerspectiveCamera,
+    hide:readonly THREE.Object3D[]) {
+    for(const id of ['df','xf'] as const) {
+      const mesh=polishedMeshes[id]
+      if(mesh) reflections[id].update(renderer, scene, camera, mesh, hide)
+    }
+    publishCorridorReflectionStats()
+  }
+  function prepareReflection(scene:THREE.Scene, hide:readonly THREE.Object3D[], statics:readonly THREE.Object3D[]) {
+    for(const id of ['df','xf'] as const) {
+      const mesh=polishedMeshes[id]
+      if(mesh) reflections[id].prepare(scene, hide, mesh, statics)
+    }
+  }
+  return {group,groundHeight,furnitureZones:zones,solidsAt:(feet:number)=>solids[storeyAt(feet)],state,location,roomAtPosition,update,interact,interaction,updateReflection,
+    prepareReflection, reflectionStats: corridorReflectionStats,
+    reflectionTarget:reflectionList[0]?.target, reflectionTargets:reflectionList.map(rig=>rig.target)}
 }

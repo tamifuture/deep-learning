@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -10,11 +10,6 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
-
-[assembly: AssemblyTitle("Rainline Campus Tour")]
-[assembly: AssemblyDescription("雨线 · 卓越楼　建筑与巡检车互动试玩")]
-[assembly: AssemblyProduct("Rainline Campus Tour")]
-[assembly: AssemblyVersion("1.0.0.0")]
 
 internal sealed class CampusServer : IDisposable
 {
@@ -63,13 +58,9 @@ internal sealed class CampusServer : IDisposable
             case ".css": return "text/css; charset=utf-8";
             case ".webp": return "image/webp";
             case ".jpg": return "image/jpeg";
-            case ".jpeg": return "image/jpeg";
             case ".png": return "image/png";
-            case ".svg": return "image/svg+xml";
-            case ".ico": return "image/x-icon";
             case ".glb": return "model/gltf-binary";
             case ".json": return "application/json";
-            case ".woff2": return "font/woff2";
             case ".txt": return "text/plain; charset=utf-8";
             default: return "application/octet-stream";
         }
@@ -96,7 +87,7 @@ internal sealed class CampusServer : IDisposable
                 string line = Encoding.ASCII.GetString(header.ToArray()).Split('\n')[0].TrimEnd('\r');
                 string[] parts = line.Split(' ');
                 if (parts.Length != 3 || (parts[0] != "GET" && parts[0] != "HEAD")) return;
-                string path = Uri.UnescapeDataString(parts[1].Split('?')[0]);
+                string path = parts[1].Split('?')[0];
                 if (path == "/") path = "/index.html";
                 byte[] body;
                 bool found = assets.TryGetValue(path, out body);
@@ -124,30 +115,27 @@ internal static class CampusPlayer
     [STAThread]
     private static int Main(string[] args)
     {
-        bool check = args.Length == 2 && (args[0] == "--serve-url-file" || args[0] == "--verify-port");
-        if (args.Length != 0 && !check) return 2;
+        bool check = args.Length == 2 && args[0] == "--verify-port";
         try
         {
             using (var server = new CampusServer())
             {
                 if (check)
                 {
-                    // The caller supplies a new file in an existing temporary directory.
+                    // Automation supplies a unique temporary directory. Its removal ends the test server.
                     string marker = Path.GetFullPath(args[1]);
-                    using (var file = new FileStream(marker, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                    using (var writer = new StreamWriter(file, new UTF8Encoding(false)))
-                        writer.Write(server.Address);
-                    while (File.Exists(marker)) Thread.Sleep(200);
+                    File.WriteAllText(marker, server.Address, new UTF8Encoding(false));
+                    for (int i=0; i<3600 && File.Exists(marker); i++) Thread.Sleep(200);
                     return 0;
                 }
                 Application.EnableVisualStyles();
-                using (var form = new Form { Text = "雨线 · 卓越楼　建筑与巡检车互动试玩", ClientSize = new Size(410,152),
+                using (var form = new Form { Text = "雨线 · 卓越楼", ClientSize = new Size(410,152),
                     FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, StartPosition = FormStartPosition.CenterScreen })
                 {
-                    var label = new Label { Text = "校园漫游已在本机运行。体验期间请保持此窗口打开。", Left = 19, Top = 20, AutoSize = true };
+                    var label = new Label { Text = "雨线已在本机运行。游玩期间请保持此窗口打开。", Left = 19, Top = 20, AutoSize = true };
                     var link = new LinkLabel {Text = server.Address, Left = 19, Top = 54, AutoSize = true};
                     link.LinkClicked += delegate { Open(server.Address); };
-                    var open = new Button { Text = "打开校园漫游", Left = 18, Top = 96, Width = 114, Height = 32 };
+                    var open = new Button { Text = "打开游戏", Left = 18, Top = 96, Width = 114, Height = 32 };
                     var exit = new Button { Text = "结束体验", Left = 146, Top = 96, Width = 114, Height = 32 };
                     open.Click += delegate { Open(server.Address); };
                     exit.Click += delegate { form.Close(); };

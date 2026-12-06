@@ -230,5 +230,5 @@ export function buildWeather(scene: THREE.Scene, sun: THREE.DirectionalLight, am
     if (!rain.mesh.visible) return 'off'
     return shelteredBy(roofs,position.x,position.y,position.z) ? 'sheltered' : 'exposed'
   }
-  return {enable,update,precipitation,refreshDistrictLighting:()=>setSpecular.include(site)}
+  return {enable,update,precipitation,refreshDistrictLighting:()=>setSpecular.include(site),rainMesh:rain.mesh}
 }

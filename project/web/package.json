@@ -1,5 +1,5 @@
 {
-  "name": "rainline-course-models",
+  "name": "imu-campus-3d",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,9 +8,14 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --open /",
+    "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "test": "node --test tests/*.test.ts"
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.ts",
+    "test:browser": "node tests/campus-browser.mjs",
+    "test:yard": "node tests/browser.mjs",
+    "test:calibration": "node tests/calibration.mjs",
+    "test:interior": "node tests/interior-browser.mjs"
   },
   "dependencies": {
     "three": "0.187.0"
